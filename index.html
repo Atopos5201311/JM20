@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的站点</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 20% 0%, #1b2a4a 0%, #0b1020 55%, #05070f 100%);
+    color: #e8eefc; padding: 24px 16px 48px;
+  }
+  .wrap { width: 100%; max-width: 620px; margin: 0 auto; display: grid; gap: 16px; }
+  .card {
+    padding: 24px 22px; border-radius: 20px;
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 18px 44px rgba(0,0,0,.38);
+  }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#3ddc84;
+         box-shadow:0 0 0 4px rgba(61,220,132,.18); margin-right:10px; vertical-align:middle; }
+  h1 { font-size: 21px; margin: 0 0 6px; font-weight: 600; letter-spacing:.3px; }
+  h2 { font-size: 15px; margin: 0 0 14px; font-weight: 600; color:#cfe0ff; }
+  .sub { color:#93a4c4; font-size: 13px; margin: 0 0 18px; }
+  .stats { display:flex; gap: 12px; }
+  .stat { flex:1; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.05);
+          border: 1px solid rgba(255,255,255,.08); text-align:center; }
+  .num { display:block; font-size: 24px; font-weight: 700; color:#9ff0c0;
+         font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .lbl { display:block; font-size: 12px; color:#8b9cc0; margin-top: 4px; }
+  .hint { margin: 14px 0 0; font-size: 12.5px; line-height: 1.7; color:#7f8fb0; }
+  .hint.bad { color:#ffb4b4; }
+  input, textarea, button, .tab { font: inherit; }
+  input, textarea {
+    width: 100%; margin-top: 10px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(0,0,0,.32); color:#e8eefc;
+    border: 1px solid rgba(255,255,255,.14); outline: none; resize: vertical;
+  }
+  input:focus, textarea:focus { border-color: rgba(110,180,255,.7); }
+  button {
+    margin-top: 12px; padding: 11px 18px; border-radius: 12px; border: none; cursor: pointer;
+    background: linear-gradient(180deg, #4f9dff, #2f6fe0); color:#fff; font-weight: 600;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button.ghost {
+    background: transparent; border: 1px solid rgba(255,255,255,.2); color:#cfe0ff; font-weight: 500;
+  }
+  .tabs { display:flex; gap: 8px; margin-bottom: 4px; }
+  .tab {
+    flex:1; padding: 9px 0; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color:#9fb2d4;
+  }
+  .tab.active { background: rgba(79,157,255,.2); border-color: rgba(79,157,255,.6); color:#e8eefc; }
+  .list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .list li {
+    padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .list li.empty { color:#7f8fb0; font-size: 13px; text-align:center; background: transparent;
+                   border-style: dashed; }
+  .m-head { display:flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .m-head strong { color:#cfe0ff; font-weight: 600; }
+  .m-time { color:#6f81a3; font-size: 11.5px; white-space: nowrap; }
+  .m-body { margin: 7px 0 0; font-size: 14px; line-height: 1.6; color:#dbe6fb; word-break: break-word; }
+  .userbox { display:flex; align-items:center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .userbox p { margin: 0; font-size: 14px; color:#cfe0ff; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section class="card">
+    <h1><span class="dot"></span>我的站点</h1>
+    <p class="sub">已上线 · 前端 + Serverless 后端</p>
+    <div class="stats">
+      <div class="stat"><span class="num" id="views">—</span><span class="lbl">总访问量</span></div>
+      <div class="stat"><span class="num" id="msgCount">—</span><span class="lbl">条留言</span></div>
+    </div>
+    <p class="hint" id="apiHint"></p>
+  </section>
+
+  <section class="card">
+    <h2>留言板</h2>
+    <form id="msgForm">
+      <input id="nameInput" maxlength="20" placeholder="你的名字（登录后自动使用账号名）">
+      <textarea id="textInput" rows="3" maxlength="500" placeholder="说点什么…"></textarea>
+      <button type="submit" id="msgBtn">发布留言</button>
+    </form>
+    <p class="hint" id="msgHint"></p>
+    <ul class="list" id="msgList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>账号</h2>
+    <div class="userbox" id="userBox" hidden>
+      <p>已登录：<strong id="userEmail"></strong></p>
+      <button class="ghost" id="logoutBtn" type="button">退出登录</button>
+    </div>
+    <div id="authBox">
+      <div class="tabs">
+        <button class="tab active" type="button" data-mode="login">登录</button>
+        <button class="tab" type="button" data-mode="signup">注册</button>
+      </div>
+      <form id="authForm">
+        <input id="emailInput" type="email" placeholder="邮箱" autocomplete="email">
+        <input id="passInput" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password">
+        <button type="submit" id="authBtn">登录</button>
+      </form>
+      <p class="hint" id="authHint"></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function callApi(path, options) {
+    options = options || {};
+    var init = { method: options.method || "GET", credentials: "same-origin" };
+    if (options.body !== undefined) {
+      init.headers = { "content-type": "application/json" };
+      init.body = JSON.stringify(options.body);
+    }
+    return fetch("/api" + path, init).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) { data = null; }
+        if (!res.ok || !data || data.ok === false) {
+          var msg = (data && data.error) ? data.error : ("请求失败 HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  function setHint(el, text, isError) {
+    el.textContent = text || "";
+    if (isError) { el.classList.add("bad"); } else { el.classList.remove("bad"); }
+  }
+
+  function formatTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) { return ""; }
+    return d.toLocaleString("zh-CN", { hour12: false });
+  }
+
+  function renderMessages(items) {
+    var list = $("msgList");
+    list.innerHTML = "";
+    if (!items || items.length === 0) {
+      var empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "还没有留言，来做第一个吧。";
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (m) {
+      var li = document.createElement("li");
+
+      var head = document.createElement("div");
+      head.className = "m-head";
+      var name = document.createElement("strong");
+      name.textContent = m.name || "匿名访客";
+      var time = document.createElement("span");
+      time.className = "m-time";
+      time.textContent = formatTime(m.at);
+      head.appendChild(name);
+      head.appendChild(time);
+
+      var body = document.createElement("p");
+      body.className = "m-body";
+      body.textContent = m.text || "";
+
+      li.appendChild(head);
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+  }
+
+  function refreshMessages() {
+    return callApi("/messages").then(function (d) {
+      var items = d.items || [];
+      renderMessages(items);
+      $("msgCount").textContent = items.length;
+    }).catch(function (e) {
+      setHint($("msgHint"), "留言加载失败：" + e.message, true);
+    });
+  }
+
+  function refreshMe() {
+    return callApi("/auth/me").then(function (d) {
+      var user = d.user;
+      $("userBox").hidden = !user;
+      $("authBox").hidden = !!user;
+      if (user) { $("userEmail").textContent = user.email; }
+    }).catch(function () { /* 后端不可用时忽略 */ });
+  }
+
+  function bumpViews() {
+    return callApi("/stats", { method: "POST" }).then(function (d) {
+      $("views").textContent = d.views;
+      setHint($("apiHint"), "后端连接正常，访问量已记录。", false);
+    }).catch(function (e) {
+      $("views").textContent = "—";
+      setHint($("apiHint"), "后端未连接（" + e.message + "）。如果你是在 GitHub Pages 上看这个页面，这是正常的——纯静态托管跑不了后端，请使用 Netlify 的网址。", true);
+    });
+  }
+
+  var authMode = "login";
+
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      authMode = tab.getAttribute("data-mode");
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.classList.toggle("active", t === tab);
+      });
+      $("authBtn").textContent = authMode === "login" ? "登录" : "注册";
+      $("passInput").setAttribute("autocomplete", authMode === "login" ? "current-password" : "new-password");
+      setHint($("authHint"), "", false);
+    });
+  });
+
+  $("authForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = $("emailInput").value.trim();
+    var password = $("passInput").value;
+    if (!email || !password) {
+      setHint($("authHint"), "请填写邮箱和密码。", true);
+      return;
+    }
+    $("authBtn").disabled = true;
+    callApi("/auth/" + authMode, { method: "POST", body: { email: email, password: password } })
+      .then(function (d) {
+        setHint($("authHint"), (authMode === "login" ? "登录成功：" : "注册成功：") + d.email, false);
+        $("passInput").value = "";
+        return refreshMe();
+      })
+      .catch(function (e) {
+        setHint($("authHint"), e.message, true);
+      })
+      .then(function () {
+        $("authBtn").disabled = false;
+      });
+  });
+
+  $("logoutBtn").addEventListener("click", function () {
+    callApi("/auth/logout", { method: "POST" })
+      .catch(function () { return null; })
+      .then(function () {
+        setHint($("authHint"), "已退出登录。", false);
+        return refreshMe();
+      });
+  });
+
+  $("msgForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = $("textInput").value.trim();
+    var name = $("nameInput").value.trim();
+    if (!text) {
+      setHint($("msgHint"), "留言内容不能为空。", true);
+      return;
+    }
+    $("msgBtn").disabled = true;
+    callApi("/messages", { method: "POST", body: { name: name, text: text } })
+      .then(function () {
+        $("textInput").value = "";
+        setHint($("msgHint"), "已发布。", false);
+        return refreshMessages();
+      })
+      .catch(function (e) {
+        setHint($("msgHint"), "发布失败：" + e.message, true);
+      })
+      .then(function () {
+        $("msgBtn").disabled = false;
+      });
+  });
+
+  bumpViews();
+  refreshMessages();
+  refreshMe();
+})();
+</script>
+</body>
+</html>
