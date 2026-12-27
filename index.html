@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的站点</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 20% 0%, #1b2a4a 0%, #0b1020 55%, #05070f 100%);
+    color: #e8eefc; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 560px; padding: 32px 28px; border-radius: 20px;
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45); backdrop-filter: blur(8px);
+  }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#3ddc84;
+         box-shadow:0 0 0 4px rgba(61,220,132,.18); margin-right:10px; vertical-align:middle; }
+  h1 { font-size: 22px; margin: 0 0 6px; font-weight: 600; letter-spacing:.3px; }
+  .sub { color:#93a4c4; font-size: 13px; margin-bottom: 22px; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:12px 0;
+         border-top:1px solid rgba(255,255,255,.08); font-size:14px; }
+  .row:last-of-type { border-bottom:1px solid rgba(255,255,255,.08); }
+  .k { color:#8b9cc0; }
+  .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color:#9ff0c0; word-break:break-all; }
+  .note { margin-top:20px; font-size:12.5px; line-height:1.7; color:#7f8fb0; }
+  a { color:#6cb6ff; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1><span class="dot"></span>我的站点</h1>
+    <p class="sub">已上线 · 正在建设中</p>
+
+    <div class="row"><span class="k">状态</span><span class="v">正常访问</span></div>
+    <div class="row"><span class="k">页面地址</span><span class="v" id="loc">—</span></div>
+    <div class="row"><span class="k">打开时间</span><span class="v" id="tm">—</span></div>
+
+    <p class="note">
+      这是一个静态站点，可以通过公网直接访问。接下来这里会陆续加上个人介绍、作品或小工具。
+    </p>
+  </main>
+
+  <script>
+    document.getElementById('loc').textContent = location.origin + location.pathname;
+    document.getElementById('tm').textContent = new Date().toLocaleString('zh-CN');
+  </script>
+</body>
+</html>
